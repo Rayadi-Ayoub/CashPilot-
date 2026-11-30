@@ -35,6 +35,12 @@ async function createReceipt(company: string) {
 }
 
 async function main() {
+  // Sécurité (alerte Snyk « Hardcoded Secret ») : ce mot de passe est celui des comptes
+  // de DÉMONSTRATION, documenté dans le README. Le script refuse de s'exécuter en
+  // production, pour qu'aucun compte connu ne puisse exister sur un vrai serveur.
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Refusing to create demo accounts with a known password in production.");
+  }
   await db.company.deleteMany({ where: { id: companyId } });
   await db.user.deleteMany({ where: { id: { in: [ownerId, managerId, collaboratorId] } } });
   const passwordHash = await bcrypt.hash("demo1234", 12);

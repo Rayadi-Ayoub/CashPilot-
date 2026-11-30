@@ -1,0 +1,11 @@
+﻿ID;Objectif;"Facture (total ; déjà payé ; statut)";Montant;Résultat attendu;Chemin
+TD1;Montant négatif refusé;"400 ; 150 ; Validée";-30;"Refusé ; reste 250";1-2-3
+TD2;Montant nul refusé;"400 ; 150 ; Validée";0;"Refusé ; reste 250";1-2-3
+TD3;Méthode vide refusée;"400 ; 150 ; Validée";100 (méthode vide);"Refusé ; reste 250";1-2-4-5
+TD4;Facture brouillon refusée;"500 ; 0 ; Brouillon";100;"Refusé ; 0 paiement";1-2-4-6-7-8
+TD5;Facture d'une autre entreprise;"500 ; 0 ; Validée (autre entreprise)";100;"Refusé ; 0 paiement";1-2-4-6-7-8
+TD6;Montant supérieur au reste dû;"400 ; 150 ; Validée";300;"Refusé ; reste 250";1-2-4-6-7-9-10-11
+TD7;Montant normal accepté;"400 ; 150 ; Validée";100;"Accepté ; reste 150";1-2-4-6-7-9-10-12-13
+TL1;Limite : plus petit montant;"400 ; 150 ; Validée";0.01;"Accepté ; reste 249.99";1-2-4-6-7-9-10-12-13
+TL2;Limite : montant = reste dû;"400 ; 150 ; Validée";250;"Accepté ; reste 0";1-2-4-6-7-9-10-12-13
+TL3;Limite : reste dû + 0.01;"400 ; 150 ; Validée";250.01;"Refusé ; reste 250";1-2-4-6-7-9-10-11

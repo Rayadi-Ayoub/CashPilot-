@@ -4,6 +4,8 @@ const isDev = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["pdfkit"],
+  // Ne pas révéler la technologie du serveur (alerte ZAP « X-Powered-By »).
+  poweredByHeader: false,
   async headers() {
     return [
       {
@@ -31,7 +33,19 @@ const nextConfig: NextConfig = {
               "img-src 'self' data:",
               "connect-src 'self'",
               "frame-ancestors 'none'",
+              // Directives sans repli sur default-src (alerte ZAP « No Fallback »).
+              "form-action 'self'",
+              "base-uri 'self'",
+              "object-src 'none'",
             ].join("; "),
+          },
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
+          },
+          {
+            key: "Cross-Origin-Resource-Policy",
+            value: "same-origin",
           },
           {
             key: "Permissions-Policy",
