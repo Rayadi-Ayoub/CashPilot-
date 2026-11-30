@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cashpilot
+description: CashPilot — gestion de trésorerie (Next.js + Prisma + SQLite)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords: [cashpilot, nextjs, treasury]
+maintainers:
+  - name: Ayoub Rayadi

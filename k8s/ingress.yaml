@@ -1,0 +1,21 @@
+# Optional: needs an ingress controller (e.g. ingress-nginx) and "cashpilot.local" in /etc/hosts.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cashpilot
+  namespace: cashpilot
+  labels:
+    app.kubernetes.io/name: cashpilot
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: cashpilot.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cashpilot
+                port:
+                  name: http

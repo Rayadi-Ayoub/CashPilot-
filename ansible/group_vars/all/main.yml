@@ -1,0 +1,9 @@
+cashpilot_repo: "https://github.com/Rayadi-Ayoub/CashPilot-.git"
+cashpilot_version: "main"
+cashpilot_dir: "/opt/cashpilot"
+cashpilot_with_monitoring: true
+cashpilot_force_redeploy: false
+
+# Secrets: define them in group_vars/all/vault.yml encrypted with ansible-vault (see vault.yml.example).
+# cashpilot_metrics_token: ...
+# grafana_admin_password: ...

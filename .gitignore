@@ -25,3 +25,13 @@ playwright/.auth/
 
 # Dossier créé par l'application Claude (hors projet)
 Claude outputs/
+
+# DevOps : secrets et états locaux
+terraform/.terraform/
+terraform/.terraform.lock.hcl.bak
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+k8s/metrics-token.env
+ansible/inventory.ini
+ansible/group_vars/all/vault.yml

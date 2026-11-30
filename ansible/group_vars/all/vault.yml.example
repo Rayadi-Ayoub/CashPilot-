@@ -1,0 +1,4 @@
+# cp group_vars/all/vault.yml.example group_vars/all/vault.yml
+# ansible-vault encrypt group_vars/all/vault.yml
+cashpilot_metrics_token: "replace-with-openssl-rand-hex-24"
+grafana_admin_password: "replace-with-a-strong-password"

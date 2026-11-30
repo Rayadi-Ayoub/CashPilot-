@@ -1,0 +1,20 @@
+CashPilot {{ .Chart.AppVersion }} est déployé dans le namespace "{{ .Release.Namespace }}".
+
+1. Suivre le démarrage :
+   kubectl -n {{ .Release.Namespace }} get pods -w
+
+2. Ouvrir l'application :
+{{- if .Values.ingress.enabled }}
+   http://{{ .Values.ingress.host }}
+{{- else if and (eq .Values.service.type "NodePort") .Values.service.nodePort }}
+   NodePort {{ .Values.service.nodePort }} (avec kind + Terraform : http://localhost:8080)
+{{- else }}
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "cashpilot.fullname" . }} 8080:{{ .Values.service.port }}
+   puis http://localhost:8080
+{{- end }}
+
+3. Données de démonstration (une seule fois) :
+   kubectl -n {{ .Release.Namespace }} exec deploy/{{ include "cashpilot.fullname" . }} -- env NODE_ENV=development npm run db:seed
+
+4. Token des métriques Prometheus :
+   kubectl -n {{ .Release.Namespace }} get secret {{ include "cashpilot.fullname" . }} -o jsonpath='{.data.METRICS_TOKEN}' | base64 -d

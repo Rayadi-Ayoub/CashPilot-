@@ -1,0 +1,88 @@
+---
+# Deploy CashPilot (+ Prometheus/Grafana) on an Ubuntu server with Docker Compose.
+#   ansible-playbook playbook.yml --ask-vault-pass
+- name: Deploy CashPilot
+  hosts: cashpilot
+  become: true
+
+  vars:
+    compose_files: >-
+      -f docker-compose.yml{{ ' -f docker-compose.monitoring.yml' if cashpilot_with_monitoring else '' }}
+
+  pre_tasks:
+    - name: Check that the secrets are defined
+      ansible.builtin.assert:
+        that:
+          - cashpilot_metrics_token is defined
+          - cashpilot_metrics_token | length >= 16
+          - grafana_admin_password is defined
+          - grafana_admin_password | length >= 8
+        fail_msg: "Define cashpilot_metrics_token (>=16) and grafana_admin_password (>=8) in group_vars/all/vault.yml"
+        quiet: true
+
+    - name: Check the target is Debian/Ubuntu
+      ansible.builtin.assert:
+        that: ansible_facts['os_family'] == "Debian"
+        fail_msg: "This playbook installs Docker with apt (Ubuntu/Debian only)."
+        quiet: true
+
+  tasks:
+    - name: Install Docker, Compose and git
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+          - git
+          - ca-certificates
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Make sure Docker is running and starts at boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Get the CashPilot source code
+      ansible.builtin.git:
+        repo: "{{ cashpilot_repo }}"
+        dest: "{{ cashpilot_dir }}"
+        version: "{{ cashpilot_version }}"
+        force: false
+      register: source
+
+    - name: Write the environment file read by Docker Compose
+      ansible.builtin.template:
+        src: templates/env.j2
+        dest: "{{ cashpilot_dir }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+      register: envfile
+      no_log: true
+
+    - name: Build and (re)start the containers
+      ansible.builtin.command:
+        cmd: "docker compose {{ compose_files }} up -d --build --remove-orphans"
+        chdir: "{{ cashpilot_dir }}"
+      when: source.changed or envfile.changed or cashpilot_force_redeploy | bool
+      changed_when: true
+
+    - name: Wait until CashPilot answers on /api/health
+      ansible.builtin.uri:
+        url: http://127.0.0.1:3000/api/health
+        status_code: 200
+        return_content: true
+      register: health
+      retries: 40
+      delay: 5
+      until: health.status == 200
+
+    - name: Show how to reach the services
+      ansible.builtin.debug:
+        msg:
+          - "CashPilot : {{ health.json.status }} / database {{ health.json.database }}"
+          - "Ports are bound to 127.0.0.1 on the server. From your Mac:"
+          - "ssh -L 3000:127.0.0.1:3000 -L 3001:127.0.0.1:3001 {{ ansible_user | default('ubuntu') }}@{{ ansible_host | default(inventory_hostname) }}"
+          - "then http://localhost:3000 (CashPilot) and http://localhost:3001 (Grafana)"

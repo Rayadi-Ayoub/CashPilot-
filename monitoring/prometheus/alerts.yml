@@ -1,0 +1,38 @@
+groups:
+  - name: cashpilot
+    rules:
+      - alert: CashPilotDown
+        expr: up{job="cashpilot"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CashPilot ne répond plus"
+          description: "Prometheus n'arrive plus à lire /api/metrics depuis 1 minute."
+
+      - alert: CashPilotDatabaseDown
+        expr: cashpilot_database_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Base de données CashPilot inaccessible"
+          description: "L'application tourne mais ne peut plus interroger la base SQLite."
+
+      - alert: CashPilotHighMemory
+        expr: process_resident_memory_bytes{job="cashpilot"} > 700 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mémoire CashPilot élevée"
+          description: "Le processus Node.js utilise plus de 700 Mo depuis 5 minutes."
+
+      - alert: CashPilotExpensesWaiting
+        expr: cashpilot_expenses{status="PENDING"} > 10
+        for: 1h
+        labels:
+          severity: info
+        annotations:
+          summary: "Dépenses en attente d'approbation"
+          description: "Plus de 10 dépenses attendent l'approbation du Owner depuis 1 heure."

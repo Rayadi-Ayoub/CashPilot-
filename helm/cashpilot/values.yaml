@@ -1,0 +1,72 @@
+# SQLite lives on a single ReadWriteOnce volume: keep ONE replica.
+replicaCount: 1
+
+image:
+  repository: cashpilot
+  tag: local
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP # NodePort with kind/Terraform
+  port: 80
+  nodePort: null # e.g. 30080 when type is NodePort
+
+ingress:
+  enabled: false
+  className: ""
+  host: cashpilot.local
+  annotations: {}
+  tls: []
+  #  - secretName: cashpilot-tls
+  #    hosts: [cashpilot.local]
+
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: "" # "" = default StorageClass of the cluster
+  accessMode: ReadWriteOnce
+
+# Extra environment variables (non secret).
+env: {}
+
+metrics:
+  # Bearer token protecting /api/metrics. Empty = generated once and kept across upgrades.
+  token: ""
+  serviceMonitor:
+    # Needs the Prometheus Operator CRDs (kube-prometheus-stack).
+    enabled: false
+    interval: 30s
+    labels: {}
+  prometheusRule:
+    enabled: false
+    labels: {}
+
+# ConfigMap picked up by the Grafana sidecar of kube-prometheus-stack.
+grafanaDashboard:
+  enabled: true
+  labels:
+    grafana_dashboard: "1"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 768Mi
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

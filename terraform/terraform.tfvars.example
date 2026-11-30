@@ -1,0 +1,4 @@
+# cp terraform.tfvars.example terraform.tfvars   (terraform.tfvars is git-ignored)
+grafana_admin_password = "change-me-please"
+# app_host_port     = 8080
+# grafana_host_port = 3030
